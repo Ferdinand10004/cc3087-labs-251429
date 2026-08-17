@@ -1,5 +1,6 @@
 package com.davidgonzalez.pulso.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,9 @@ fun FeedScreen(
     var selectedTab by rememberSaveable {
         mutableStateOf("Para ti")
     }
+
+    // Prueba A: variable local ordinaria
+    var applauseCount = 0
 
     val normalizedQuery = searchQuery.trim()
 
@@ -126,13 +131,34 @@ fun FeedScreen(
             Text("Solo lecturas cortas")
         }
 
-        Text(
-            text = "$resultCount resultado${if (resultCount == 1) "" else "s"}",
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 8.dp
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 4.dp
+                ),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "$resultCount resultado${if (resultCount == 1) "" else "s"}"
             )
-        )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        applauseCount++
+                    }
+                ) {
+                    Text("Aplaudir")
+                }
+
+                Text("· $applauseCount")
+            }
+        }
 
         Separador()
 
