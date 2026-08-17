@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.davidgonzalez.pulso.data.ArticulosEjemplo
+import com.davidgonzalez.pulso.data.sampleArticles
 import com.davidgonzalez.pulso.ui.screens.FeedScreen
 import com.davidgonzalez.pulso.ui.theme.PulsoTheme
 
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
                     FeedScreen(
-                        articulos = ArticulosEjemplo,
+                        articles = sampleArticles,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

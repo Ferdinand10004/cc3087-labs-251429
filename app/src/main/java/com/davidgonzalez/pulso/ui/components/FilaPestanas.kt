@@ -1,5 +1,6 @@
 package com.davidgonzalez.pulso.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,31 +15,40 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun FilaPestanas(
-    pestanas: List<String>,
-    pestanaActiva: String,
+    selectedTab: String,
+    onTabSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tabs = listOf(
+        "Para ti",
+        "Siguiendo",
+        "Destacados"
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        pestanas.forEach { pestana ->
-            val estaActiva = pestana == pestanaActiva
+        tabs.forEach { tab ->
+            val isSelected = tab == selectedTab
 
             Text(
-                text = pestana,
+                text = tab,
                 fontSize = 14.sp,
-                fontWeight = if (estaActiva) {
+                fontWeight = if (isSelected) {
                     FontWeight.Bold
                 } else {
                     FontWeight.Normal
                 },
-                color = if (estaActiva) {
+                color = if (isSelected) {
                     Color(0xFF242424)
                 } else {
                     Color(0xFF8A8A8A)
+                },
+                modifier = Modifier.clickable {
+                    onTabSelected(tab)
                 }
             )
         }
