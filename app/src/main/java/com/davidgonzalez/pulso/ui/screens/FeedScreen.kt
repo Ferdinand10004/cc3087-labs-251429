@@ -1,15 +1,23 @@
 package com.davidgonzalez.pulso.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.davidgonzalez.pulso.data.sampleArticles
@@ -24,17 +32,46 @@ fun FeedScreen(
     articles: List<Article>,
     modifier: Modifier = Modifier
 ) {
+    var searchQuery by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var showShortReadsOnly by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     var selectedTab by rememberSaveable {
         mutableStateOf("Para ti")
     }
 
+    val normalizedQuery = searchQuery.trim()
+
     val filteredArticles = articles.filter { article ->
-        when (selectedTab) {
+        val matchesTab = when (selectedTab) {
             "Siguiendo" -> article.isAuthorFollowed
             "Destacados" -> article.isFeatured
             else -> true
         }
+
+        val matchesSearch =
+            article.title.contains(
+                normalizedQuery,
+                ignoreCase = true
+            ) || article.author.contains(
+                normalizedQuery,
+                ignoreCase = true
+            )
+
+        val matchesLength = if (showShortReadsOnly) {
+            article.readingMinutes <= 5
+        } else {
+            true
+        }
+
+        matchesTab && matchesSearch && matchesLength
     }
+
+    val resultCount = filteredArticles.size
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -52,20 +89,81 @@ fun FeedScreen(
             }
         )
 
-        Separador()
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { newQuery ->
+                searchQuery = newQuery
+            },
+            label = {
+                Text("Buscar por título o autor")
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 4.dp
+                )
+        )
 
-        filteredArticles.forEach { article ->
-            ArticuloItem(
-                article = article,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 16.dp
-                    )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 4.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Switch(
+                checked = showShortReadsOnly,
+                onCheckedChange = { isChecked ->
+                    showShortReadsOnly = isChecked
+                }
             )
 
-            Separador()
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text("Solo lecturas cortas")
+        }
+
+        Text(
+            text = "$resultCount resultado${if (resultCount == 1) "" else "s"}",
+            modifier = Modifier.padding(
+                horizontal = 16.dp,
+                vertical = 8.dp
+            )
+        )
+
+        Separador()
+
+        if (filteredArticles.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("No se encontraron artículos")
+
+                Text(
+                    text = "Cambia la pestaña, la búsqueda o el filtro.",
+                    color = Color(0xFF8A8A8A)
+                )
+            }
+        } else {
+            filteredArticles.forEach { article ->
+                ArticuloItem(
+                    article = article,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = 16.dp,
+                            vertical = 16.dp
+                        )
+                )
+
+                Separador()
+            }
         }
     }
 }
