@@ -1,13 +1,7 @@
 package com.davidgonzalez.pulso.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,144 +21,119 @@ import com.davidgonzalez.pulso.model.Article
 import com.davidgonzalez.pulso.ui.components.ArticuloItem
 import com.davidgonzalez.pulso.ui.components.BarraSuperior
 import com.davidgonzalez.pulso.ui.components.FilaPestanas
-import com.davidgonzalez.pulso.ui.components.Separador
+
+// ---------- PANTALLA: dueña del estado ----------
 
 @Composable
 fun FeedScreen(
-    articles: List<Article>,
+    articulos: List<Article>,
     modifier: Modifier = Modifier
 ) {
-    var searchQuery by rememberSaveable {
-        mutableStateOf("")
-    }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var showShortReadsOnly by rememberSaveable { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableStateOf("Para ti") }
+    var applauseCount by rememberSaveable { mutableStateOf(0) }
 
-    var showShortReadsOnly by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    var selectedTab by rememberSaveable {
-        mutableStateOf("Para ti")
-    }
-
-    // Prueba C: conserva el contador durante recomposición y recreación
-    var applauseCount by rememberSaveable {
-        mutableStateOf(0)
-    }
-
-    val normalizedQuery = searchQuery.trim()
-
-    val filteredArticles = articles.filter { article ->
+    val visibleArticles = articulos.filter { article ->
         val matchesTab = when (selectedTab) {
             "Siguiendo" -> article.isAuthorFollowed
             "Destacados" -> article.isFeatured
             else -> true
         }
-
-        val matchesSearch =
-            article.title.contains(
-                normalizedQuery,
-                ignoreCase = true
-            ) || article.author.contains(
-                normalizedQuery,
-                ignoreCase = true
-            )
-
-        val matchesLength = if (showShortReadsOnly) {
-            article.readingMinutes <= 5
-        } else {
-            true
-        }
+        val matchesSearch = article.title.contains(searchQuery, ignoreCase = true) ||
+                article.author.contains(searchQuery, ignoreCase = true)
+        val matchesLength = if (showShortReadsOnly) article.readingMinutes <= 5 else true
 
         matchesTab && matchesSearch && matchesLength
     }
 
-    val resultCount = filteredArticles.size
+    FeedContent(
+        visibleArticles = visibleArticles,
+        searchQuery = searchQuery,
+        onSearchQueryChange = { searchQuery = it },
+        showShortReadsOnly = showShortReadsOnly,
+        onShortReadsOnlyChange = { showShortReadsOnly = it },
+        selectedTab = selectedTab,
+        onTabSelected = { selectedTab = it },
+        applauseCount = applauseCount,
+        onApplaud = { applauseCount++ },
+        modifier = modifier
+    )
+}
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
+// ---------- CONTENIDO: sin estado ----------
+
+@Composable
+fun FeedContent(
+    visibleArticles: List<Article>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    showShortReadsOnly: Boolean,
+    onShortReadsOnlyChange: (Boolean) -> Unit,
+    selectedTab: String,
+    onTabSelected: (String) -> Unit,
+    applauseCount: Int,
+    onApplaud: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxSize()) {
         BarraSuperior(
-            nombrePublicacion = "Pulso",
             inicialLogo = "P",
+            nombrePublicacion = "Pulso",
             textoAccion = "Escribir"
         )
-
         FilaPestanas(
             selectedTab = selectedTab,
-            onTabSelected = { newTab ->
-                selectedTab = newTab
-            }
+            onTabSelected = onTabSelected
         )
 
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = { newQuery ->
-                searchQuery = newQuery
-            },
-            label = {
-                Text("Buscar por título o autor")
-            },
+            onValueChange = onSearchQueryChange,
+            label = { Text("Buscar por título o autor") },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 4.dp
-                )
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 4.dp
-                ),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Switch(
                 checked = showShortReadsOnly,
-                onCheckedChange = { isChecked ->
-                    showShortReadsOnly = isChecked
-                }
+                onCheckedChange = onShortReadsOnlyChange
             )
-
             Spacer(modifier = Modifier.width(8.dp))
-
             Text("Solo lecturas cortas")
         }
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 4.dp
-                ),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "$resultCount resultado${if (resultCount == 1) "" else "s"}"
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(
-                    onClick = {
-                        applauseCount++
-                    }
-                ) {
+            Text("${visibleArticles.size} resultado${if (visibleArticles.size == 1) "" else "s"}")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onApplaud) {
                     Text("Aplaudir")
                 }
-
                 Text("· $applauseCount")
             }
         }
 
-        Separador()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0xFFE0E0E0))
+        )
 
-        if (filteredArticles.isEmpty()) {
+        if (visibleArticles.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -172,34 +141,63 @@ fun FeedScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("No se encontraron artículos")
-
                 Text(
-                    text = "Cambia la pestaña, la búsqueda o el filtro.",
+                    "Cambia la pestaña, la búsqueda o el filtro.",
                     color = Color(0xFF8A8A8A)
                 )
             }
         } else {
-            filteredArticles.forEach { article ->
+            visibleArticles.forEach { articulo ->
                 ArticuloItem(
-                    article = article,
+                    article = articulo,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(
-                            horizontal = 16.dp,
-                            vertical = 16.dp
-                        )
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
                 )
-
-                Separador()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Color(0xFFE0E0E0))
+                )
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+// ---------- PREVIEWS: llaman directo a FeedContent ----------
+
+@Preview(showBackground = true, name = "Con resultados")
 @Composable
-fun FeedScreenPreview() {
-    FeedScreen(
-        articles = sampleArticles
+fun FeedContentConResultadosPreview() {
+    FeedContent(
+        visibleArticles = sampleArticles.filter {
+            it.title.contains("gym", ignoreCase = true) ||
+                    it.author.contains("Fernando", ignoreCase = true)
+        },
+        searchQuery = "gym",
+        onSearchQueryChange = {},
+        showShortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 3,
+        onApplaud = {}
+    )
+}
+
+@Preview(showBackground = true, name = "Sin resultados")
+@Composable
+fun FeedContentVacioPreview() {
+    FeedContent(
+        visibleArticles = emptyList(),
+        searchQuery = "sin coincidencia",
+        onSearchQueryChange = {},
+        showShortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 3,
+        onApplaud = {}
     )
 }

@@ -1,4 +1,4 @@
-package com.davidgonzalez.pulso
+package com.tuusuario.tuproyecto
 
 import android.os.Bundle
 import android.util.Log
@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.davidgonzalez.pulso.data.sampleArticles
+import .data.sampleArticles
 import com.davidgonzalez.pulso.ui.screens.FeedScreen
 import com.davidgonzalez.pulso.ui.theme.PulsoTheme
 
