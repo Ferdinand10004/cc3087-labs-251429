@@ -18,31 +18,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.davidgonzalez.pulso.model.Articulo
+import com.davidgonzalez.pulso.model.Article
 
 @Composable
 fun ArticuloItem(
-    articulo: Articulo,
-    avatarColor: Color,
-    miniaturaColor: Color,
+    article: Article,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier) {
         Column(modifier = Modifier.weight(1f)) {
-
-            // Row 2: información del autor
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(20.dp)
                         .clip(CircleShape)
-                        .background(avatarColor)
+                        .background(article.avatarColor)
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = articulo.autor,
+                    text = article.author,
                     fontSize = 12.sp
                 )
             }
@@ -50,7 +46,7 @@ fun ArticuloItem(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = articulo.titulo,
+                text = article.title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -58,21 +54,18 @@ fun ArticuloItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = articulo.extracto,
+                text = article.excerpt,
                 fontSize = 14.sp,
                 color = Color(0xFF6B6B6B)
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Row 3: metadata
-            Row {
-                Text(
-                    text = "${articulo.minutosLectura} min de lectura · ${articulo.fecha}",
-                    fontSize = 12.sp,
-                    color = Color(0xFF8A8A8A)
-                )
-            }
+            Text(
+                text = "${article.readingMinutes} min de lectura · ${article.date}",
+                fontSize = 12.sp,
+                color = Color(0xFF8A8A8A)
+            )
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -80,7 +73,7 @@ fun ArticuloItem(
         Box(
             modifier = Modifier
                 .size(80.dp)
-                .background(miniaturaColor)
+                .background(article.thumbnailColor)
         )
     }
 }
